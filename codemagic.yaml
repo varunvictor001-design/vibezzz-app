@@ -1,0 +1,47 @@
+
+workflows:
+  vibezzz-ios:
+    name: Vibezzz iOS Unsigned Release
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: 3.41.4
+      xcode: latest
+      cocoapods: default
+
+      vars:
+        API_BASE_URL: "https://vibezzz-backend.vercel.app/api"
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+
+    scripts:
+      - name: Check Flutter installation
+        script: |
+          flutter --version
+          flutter doctor -v
+
+      - name: Get Flutter dependencies
+        script: |
+          flutter pub get
+
+      - name: Install CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Build Vibezzz iOS release without signing
+        script: |
+          flutter build ios \
+            --release \
+            --no-codesign \
+            --dart-define=API_BASE_URL="$API_BASE_URL"
+
+    artifacts:
+      - build/ios/iphoneos/**/*.app
+      - /tmp/xcodebuild_logs/*.log
