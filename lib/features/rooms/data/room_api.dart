@@ -2,8 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 class RoomInfo {
-  const RoomInfo(
-      {required this.id, required this.name, required this.isPrivate});
+  const RoomInfo({
+    required this.id,
+    required this.name,
+    required this.isPrivate,
+  });
+
   final String id;
   final String name;
   final bool isPrivate;
@@ -16,8 +20,12 @@ class RoomInfo {
 }
 
 class CallCredentials {
-  const CallCredentials(
-      {required this.serverUrl, required this.token, required this.identity});
+  const CallCredentials({
+    required this.serverUrl,
+    required this.token,
+    required this.identity,
+  });
+
   final String serverUrl;
   final String token;
   final String identity;
@@ -32,46 +40,62 @@ class CallCredentials {
 
 class RoomApi {
   RoomApi()
-      : _dio = Dio(BaseOptions(
+      : _dio = Dio(
+          BaseOptions(
             baseUrl: _baseUrl,
-            connectTimeout: const Duration(seconds: 8),
-            receiveTimeout: const Duration(seconds: 8)));
+            connectTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 15),
+          ),
+        );
 
   final Dio _dio;
 
   static String get _baseUrl {
-    if (kIsWeb) return 'https://vibezzz-backend.vercel.app/api';
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return 'https://vibezzz-backend.vercel.app/api';
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-      case TargetPlatform.windows:
-      case TargetPlatform.linux:
-      case TargetPlatform.fuchsia:
-        return 'https://vibezzz-backend.vercel.app/api';
+    const configuredUrl = String.fromEnvironment('API_BASE_URL');
+
+    if (configuredUrl.isNotEmpty) {
+      return configuredUrl.endsWith('/')
+          ? configuredUrl.substring(0, configuredUrl.length - 1)
+          : configuredUrl;
     }
+
+    return 'https://vibezzz-backend.vercel.app/api';
   }
 
-  Future<RoomInfo> createRoom(
-      {required String name, required bool isPrivate}) async {
-    final response = await _dio.post<Map<String, dynamic>>('/rooms',
-        data: {'name': name, 'isPrivate': isPrivate});
+  Future<RoomInfo> createRoom({
+    required String name,
+    required bool isPrivate,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/rooms',
+      data: {
+        'name': name,
+        'isPrivate': isPrivate,
+      },
+    );
+
     return RoomInfo.fromJson(response.data!);
   }
 
   Future<RoomInfo> getRoom(String id) async {
-    final response = await _dio
-        .get<Map<String, dynamic>>('/rooms/${Uri.encodeComponent(id)}');
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/rooms/${Uri.encodeComponent(id)}',
+    );
+
     return RoomInfo.fromJson(response.data!);
   }
 
-  Future<CallCredentials> createCallToken(
-      {required String roomId, required String displayName}) async {
+  Future<CallCredentials> createCallToken({
+    required String roomId,
+    required String displayName,
+  }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/rooms/${Uri.encodeComponent(roomId)}/token',
-      data: {'displayName': displayName},
+      data: {
+        'displayName': displayName,
+      },
     );
+
     return CallCredentials.fromJson(response.data!);
   }
 }

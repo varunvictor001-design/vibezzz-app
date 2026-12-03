@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:livekit_client/livekit_client.dart';
-
+import '../../core/permissions/call_permissions.dart';
 import '../../core/theme/vibezzz_theme.dart';
 import 'data/room_api.dart';
 
@@ -33,6 +33,15 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Future<void> _connect() async {
+    final granted = await CallPermissions.request();
+
+    if (!granted) {
+      debugPrint('Camera or microphone permission denied');
+      return;
+    }
+
+// Continue with LiveKit connection
+
     if (mounted) {
       setState(() {
         _connecting = true;
